@@ -8,7 +8,11 @@ from pathlib import Path
 
 
 def parse_coverage_xml(text):
-    root = ET.fromstring(str(text))
+    raw = str(text)
+    upper = raw.upper()
+    if "<!DOCTYPE" in upper or "<!ENTITY" in upper:
+        raise ValueError("XML DOCTYPE and ENTITY declarations are not allowed")
+    root = ET.fromstring(raw)
     files = {}
     for package in root.iter("package"):
         for cls in package.iter("class"):
